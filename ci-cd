@@ -1,0 +1,36 @@
+ #Explain an end-to-end CI/CD pipeline you implemented in your current project, including all stages and tools.
+In my current project, we follow an automated CI/CD pipeline to streamline application build, testing, and deployment.
+
+We use Git and GitHub for source code management. Whenever developers push code or merge a pull request, a GitHub webhook triggers the Jenkins pipeline.
+
+First, Jenkins checks out the latest source code from the repository.
+
+Next, we use Maven to compile and build the application. We integrate SonarQube for static code analysis to identify code quality issues, bugs, and vulnerabilities. We also execute unit tests to validate the application.
+
+Once the build and quality checks pass, we create a Docker image using a Dockerfile. We tag the image with a unique build number or commit ID and push it to AWS Elastic Container Registry (ECR).
+
+For deployment, we use Kubernetes on Amazon EKS. Jenkins updates the deployment configuration with the new image version and deploys the application using a rolling update strategy.
+
+After deployment, we verify pod status, application health, and service availability.
+
+For monitoring, we use CloudWatch, Prometheus, and Grafana to monitor infrastructure and application performance. We also configure notifications for pipeline failures.
+
+If a deployment fails, we investigate the Jenkins logs and Kubernetes events and roll back to the previous stable version if required.
+
+Overall, this pipeline helps us automate deployments, reduce manual errors, improve release frequency, and maintain application availability.
+  #Your Jenkins pipeline succeeds, but the latest application changes are not reflected in production. How would you troubleshoot?
+  If my Jenkins pipeline succeeds but the latest application changes are not reflected in production, I would troubleshoot the complete deployment process.
+
+First, I would check Jenkins console logs and verify that the pipeline checked out the correct Git branch and latest commit.
+
+Second, I would verify that the latest application artifact was generated and the correct Docker image was built and pushed to AWS ECR.
+
+Third, I would check the deployment environment. If we are using Kubernetes, I would verify the deployment image tag, pod status, rollout status, and whether old pods are still running.
+
+If the application is running on EC2 behind an Application Load Balancer, I would check whether all instances received the latest deployment and whether the target group is routing traffic to the correct instances.
+
+Next, I would investigate caching issues such as CloudFront, browser cache, or application-level caching.
+
+Finally, I would validate the production application version using a health check or version endpoint and compare it with the latest Jenkins build.
+
+Once I identify the root cause, I would correct the deployment issue and verify that the latest changes are visible to users."
