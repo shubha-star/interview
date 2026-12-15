@@ -1,0 +1,57 @@
+#our EC2 instance is running, but the application is not accessible through the load balancer. How would you troubleshoot?
+I would troubleshoot the issue layer by layer.
+
+First, I would check the Application Load Balancer status, listeners, and listener rules to ensure traffic is forwarded to the correct target group.
+
+Second, I would check the target group's health status. If the EC2 instance is unhealthy, I would investigate the health check path, port, protocol, and expected response code.
+
+Third, I would verify security groups to ensure the ALB can communicate with the EC2 instance on the application port.
+
+Next, I would connect to the EC2 instance and check whether the application service is running, whether it is listening on the correct port, and whether it is responding locally using curl. I would also check application logs for errors.
+
+After that, I would verify NACLs, routing, and CloudWatch metrics to identify any network or performance-related issues.
+
+Finally, I would test connectivity through the ALB DNS endpoint and confirm that the application is accessible.
+
+My approach is to isolate whether the issue is at the Load Balancer, Target Group, Network, Security Group, or Application layer, identify the root cause, fix it, and validate the service end to end."
+#w would you design a highly available and scalable three-tier application architecture on AWS?
+If I had to design a highly available and scalable three-tier application on AWS, I would start by creating a VPC across at least two Availability Zones.
+
+In the presentation layer, I would use Route 53 for DNS, CloudFront for content delivery, AWS WAF for security, and an Application Load Balancer to distribute incoming traffic. Web servers would run on EC2 instances in private subnets, managed through Auto Scaling Groups.
+
+In the application layer, I would deploy application servers across multiple Availability Zones in private subnets. I would use an internal load balancer and Auto Scaling to distribute application requests and handle increasing workloads.
+
+In the database layer, I would use Amazon RDS with Multi-AZ deployment to provide high availability and automatic failover. For read-heavy workloads, I would introduce Read Replicas and ElastiCache to improve performance.
+
+For security, I would implement IAM roles, security groups, private subnets, KMS encryption, Secrets Manager, and AWS WAF.
+
+For monitoring, I would use CloudWatch, CloudTrail, and SNS alerts.
+
+Finally, I would implement automated backups and cross-region disaster recovery based on the business requirements.
+
+This architecture would provide high availability, fault tolerance, scalability, security, and better application performance."
+#Important follow-up interview questions
+These are commonly asked after this architecture question:
+1. What happens if one Availability Zone fails?
+2. What is the difference between RDS Multi-AZ and Read Replica?
+3. How does an Auto Scaling Group work?
+4. What is the difference between an Internet-facing ALB and an Internal ALB?
+5. How would you secure communication between the three tiers?
+6. How would you design disaster recovery across two AWS regions?
+#Your AWS Auto Scaling Group is configured, but new instances are not launching during high traffic. What would you investigate?
+First, I would check the Auto Scaling Activity History to identify any launch failures or errors.
+
+Second, I would verify the ASG configuration, including minimum, desired, and maximum capacity, and ensure that the maximum capacity allows additional instances.
+
+Third, I would check the scaling policies and CloudWatch alarms to confirm that the scaling threshold is being reached and the alarm is triggering correctly.
+
+Next, I would validate the launch template, including AMI, instance type, security groups, IAM instance profile, and user data.
+
+I would also check EC2 service quotas, subnet IP availability, and instance capacity in the selected Availability Zones.
+
+Finally, I would verify IAM permissions and Load Balancer target group health.
+
+After identifying the root cause, I would fix the configuration, monitor the scaling activity, and confirm that new instances launch successfully and become healthy behind the Load Balancer."
+If the CloudWatch alarm triggers but instances are still not launching, I would focus on ASG Activity History and EC2 launch errors rather than repeatedly changing the scaling threshold.
+
+This shows that you understand the difference between a scaling-trigger problem and an instance-provisioning problem.
