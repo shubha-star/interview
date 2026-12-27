@@ -1,0 +1,145 @@
+Intro
+Hi, I have over 8 years of experience in IT, including more than 4 years of experience in Cloud and DevOps engineering.
+I started my career in IT operations and application support, where I worked on production monitoring, incident management, troubleshooting and workload automation using tools like Tidal and ServiceNow.
+Gradually, I transitioned into Cloud and DevOps engineering, where I gained experience in AWS infrastructure, CI/CD automation and containerization.
+Currently, I am working with Interra Technologies for the Mazda client as a DevOps Team Lead. My responsibilities include implementing CI/CD pipelines using Jenkins and Git, infrastructure provisioning using Terraform, configuration management using Ansible, and managing Docker and Kubernetes environments.
+I also work with AWS services such as EC2, S3, VPC, IAM, Load Balancers and Auto Scaling. For monitoring, I have worked with Prometheus and Grafana.
+Previously, I worked with IBM on cloud migration and deployment activities using AWS, Jenkins, Maven and Git.
+My key strengths are production troubleshooting, automation, cloud infrastructure management and coordinating with teams to ensure reliable deployments."
+
+
+Question 2: Explain your current Mazda project architecture and your day-to-day responsibilities as a DevOps Team Lead.
+Sample interview answer:
+"I am currently working with Interra Technologies for the Mazda client as a DevOps Team Lead.
+Our project involves managing DevOps activities, cloud infrastructure, application deployments and automation to ensure smooth and reliable application delivery.
+From the infrastructure perspective, we use AWS services such as EC2, S3, VPC, IAM, Security Groups and other cloud services to manage the infrastructure.
+For CI/CD automation, we use Jenkins integrated with Git. Developers commit their code into the Git repository, and Jenkins triggers the pipeline to perform the build and deployment activities.
+We use Maven for application build and artifact generation where applicable. We use Docker to containerize applications and Kubernetes to manage containerized application deployments.
+For infrastructure provisioning, we use Terraform. We maintain reusable Terraform configuration templates to automate infrastructure creation and ensure consistency across environments.
+We also use Ansible for configuration management and deployment automation.
+For monitoring and troubleshooting, we use Prometheus and Grafana to monitor Kubernetes cluster health, resource utilization and application-related metrics.
+As a DevOps Team Lead, my day-to-day responsibilities include:
+1.	Coordinating with developers and infrastructure teams.
+2.	Managing CI/CD pipelines using Jenkins.
+3.	Handling build and deployment failures.
+4.	Managing Docker containers and Kubernetes environments.
+5.	Provisioning AWS infrastructure using Terraform.
+6.	Monitoring infrastructure and Kubernetes clusters using Prometheus and Grafana.
+7.	Troubleshooting production issues and performing root-cause analysis.
+8.	Ensuring deployments are completed smoothly with minimal downtime.
+9.	Coordinating releases and supporting disaster recovery activities.
+10.	Guiding team members and coordinating daily DevOps activities.
+Overall, my responsibility is to improve deployment automation, maintain infrastructure reliability and ensure smooth application delivery."
+1.	Explain your complete CI/CD pipeline architecture.
+2.	How does Jenkins integrate with Git?
+3.	What happens when a developer commits code?
+4.	How do you build a Docker image through Jenkins?
+5.	How do you deploy Docker containers into Kubernetes?
+6.	How do you manage Kubernetes deployments and services?
+7.	How do you provision AWS infrastructure using Terraform?
+8.	What is the difference between Terraform and Ansible?
+9.	How do you monitor Kubernetes using Prometheus and Grafana?
+10.	How do you troubleshoot a failed production deployment?
+11.	answer this question
+12.	Question 3: Explain your end-to-end CI/CD pipeline in your Mazda project, from code commit to production deployment.
+
+Developer commits code
+Git repository
+Jenkins pipeline
+Checkout source code
+Maven build and testing
+Generate JAR / WAR artifact
+Docker build
+Create application image
+Container registry
+Push versioned image
+Kubernetes deployment
+Deploy Pods and Services
+Prometheus + Grafana
+Monitor and validate application health
+
+Jenkins pipeline is successful, but the latest application changes are not reflecting in production. How would you troubleshoot?
+
+Git
+Correct branch and latest commit?
+2
+Jenkins
+Correct build and deployment stages?
+3
+Artifact
+Latest JAR/WAR generated?
+4
+Docker
+Latest image built and pushed?
+5
+Kubernetes
+Latest image running in pods?
+6
+Traffic
+Load balancer or cache serving old content?
+7
+Resolution
+Fix, validate or roll back
+Important follow-up questions
+An interviewer may cross-question you:
+1.	What is the difference between a Docker image and a Docker container?
+2.	What happens if Kubernetes continues running the old Docker image?
+3.	What is the difference between imagePullPolicy: Always and IfNotPresent?
+4.	How do you check Kubernetes rollout history?
+5.	How do you perform zero-downtime deployment?
+6.	How do you roll back a failed deployment?
+7.	What is the difference between a rolling update and a recreate deployment?
+Question 5 – AWS real-time troubleshooting
+Advanced scenario
+An EC2 instance is runn
+
+Why can't the instance use an Internet Gateway directly?
+An IGW only works for instances with a public IP in a subnet routed to it. Private instances have no public IP, so they need a NAT to translate their traffic.
+Security group vs NACL?
+Security groups are stateful, attach to the instance, and only allow rules. NACLs are stateless, attach to the subnet, and support both allow and deny rules. Because they're stateless, you must allow return traffic explicitly.
+How would you make this highly available?
+One NAT Gateway per AZ, with each private subnet routing to the NAT Gateway in its own AZ. This also avoids cross-AZ data charges.
+How would you cut NAT costs?
+Use gateway endpoints for S3 and DynamoDB (free), interface endpoints for other AWS services, and keep traffic in the same AZ.
+How would you prevent this from recurring?
+Define the networking in Terraform so route tables and NAT associations are consistent and reviewed in pull requests, and use Reachability Analyzer to validate changes.
+
+
+Auto Scaling Group is not launching EC2 instances during high traffic. How would you troubleshoot?
+Check asg activity history for exact reason, such as InsufficientInstanceCapacity, InstanceLimitExceeded, or a launch template error.
+
+Troubleshooting flow
+Activity history → Max size → Scaling policy/alarm → Quotas → Capacity/AZ → Launch template → Subnets/IPs → KMS → Health checks
+Key distinction to state clearly
+Situation	Where to look
+Activity history shows failed launches	Capacity, quotas, launch template, KMS, subnet IPs
+No activity at all	Max size, alarm state, policy config, suspended processes
+Launches then terminates	Health check grace period, user data, ALB health checks
+our application is running on multiple EC2 instances behind an Application Load Balancer (ALB), but users are getting intermittent 502 Bad Gateway errors. How would you troubleshoot this issue?
+
+Troubleshooting flow
+Metrics → Access logs → Keep-alive mismatch → App/instance health → Deployments/scaling → Security groups/health checks
+
+"Intermittent 502s mean the ALB is healthy but is getting a bad or no response from a target.
+An ALB can return HTTP 502 when it receives an invalid response from the target or encounters certain backend connection problems.
+Common causes include:
+1.	Backend application unexpectedly closing the connection.
+2.	Target sending malformed HTTP responses.
+3.	Connection resets from the backend.
+4.	Incorrect protocol or port configuration.
+5.	Backend server issues.
+
+Interview Question: A user accidentally deleted an important file from an S3 bucket. How would you recover the deleted file and prevent this from happening again?
+If a user accidentally deletes an important file from an Amazon S3 bucket, I would first check whether S3 Versioning was enabled on that bucket.
+If versioning is enabled, S3 maintains multiple versions of an object. When a user deletes a file, S3 generally adds a delete marker instead of permanently removing the previous object version.
+I can recover the file by removing the delete marker or restoring the previous version.
+If I find the previous version, I can restore it by copying that version back as the current object. If Versioning is not enabled
+If versioning was disabled and the object was permanently deleted, I would check whether:
+•	An S3 backup exists.
+•	AWS Backup was configured for the bucket.
+•	A replicated copy exists in another bucket.
+•	The file is available in another storage location.
+Without a backup, replica, or recoverable version, a permanently deleted object generally cannot be recovered.
+
+
+
