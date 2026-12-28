@@ -1,0 +1,1115 @@
+
+Continued from your past chat
+How do      you build a Docker image through Jenkins?
+How do      you deploy Docker containers into Kubernetes?
+How do      you manage Kubernetes deployments and services?
+How do      you provision AWS infrastructure using Terraform?
+What      is the difference between Terraform and Ansible?
+How do      you monitor Kubernetes using Prometheus and Grafana?
+How do      you troubleshoot a failed production deployment?
+End-to-End DevOps Interview Questions – Mazda Project
+These seven questions are especially important because they combine the technologies listed in your CV: Jenkins, Git, Docker, Kubernetes, Terraform, AWS, Ansible, Prometheus, and Grafana.
+
+I'll explain each with:
+
+An interview-ready answer in first person.
+
+Practical workflow and commands.
+
+Important follow-up points.
+
+1. How do you build a Docker image through Jenkins?
+Sample interview answer:
+
+"In my DevOps workflow, Jenkins automates the process of building Docker images whenever developers commit code to the Git repository.
+
+First, Jenkins checks out the latest application code from Git.
+
+Then it builds the application using the required build tool, such as Maven for a Java application.
+
+After successful compilation and testing, Jenkins uses the Dockerfile to build a Docker image.
+
+Once the image is created, Jenkins tags it with a version number and pushes it to a container registry such as Amazon ECR or Docker Hub.
+
+The image can then be used for deployment into the Kubernetes environment.
+
+This automation helps maintain consistency and reduces manual deployment effort."
+
+End-to-end workflow:
+
+Developer pushes code to Git
+
+Jenkins pipeline triggered
+
+Build and test application using Maven
+
+Build Docker image
+
+Push image to container registry
+
+Image ready for Kubernetes deployment
+
+Example Jenkinsfile:
+
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'myapp'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/company/myapp.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh """
+                    docker build \
+                    -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                """
+            }
+        }
+
+        stage('Push Image') {
+            steps {
+                echo 'Authenticate and push image to registry'
+            }
+        }
+    }
+}
+For an actual registry push, Jenkins should authenticate using securely stored credentials or an AWS IAM role and then push the tagged image to ECR.
+
+Important follow-up: Why do we use versioned Docker image tags?
+
+We use versioned tags such as myapp:101 and myapp:102 instead of relying on latest. This helps identify exactly which application version is deployed and makes rollback easier.
+
+2. How do you deploy Docker containers into Kubernetes?
+Sample interview answer:
+
+"After building the Docker image through Jenkins, I deploy the application into Kubernetes using Deployment and Service YAML files.
+
+First, I make sure the Docker image is available in a container registry that the Kubernetes cluster can access.
+
+Then I create a Kubernetes Deployment YAML file containing the image name, replica count, container port, and resource configurations.
+
+I apply the deployment configuration using kubectl apply.
+
+Kubernetes creates the required pods and ensures that the desired number of replicas are running.
+
+After that, I create a Service to expose the application internally or externally, depending on the requirement.
+
+Finally, I verify pod status, deployment status, and application accessibility."
+
+Step 1: Deployment YAML
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      containers:
+        - name: myapp
+          image: myrepo/myapp:v1
+          ports:
+            - containerPort: 8080
+
+Step 2: Service YAML
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-service
+spec:
+  type: ClusterIP
+  selector:
+    app: myapp
+  ports:
+    - port: 80
+      targetPort: 8080
+
+Step 3: Deploy into Kubernetes
+
+kubectl apply -f deployment.yaml
+
+kubectl apply -f service.yaml
+
+Step 4: Verify
+
+kubectl get deployments
+
+kubectl get pods
+
+kubectl get services
+
+kubectl describe deployment myapp
+
+Part-87: 🚀 Kubernetes Deployments with Imperative Commands in GCP (Google Kubernetes Engine) - DEV Community
+Important follow-up: What happens if one pod crashes?
+
+Kubernetes detects that the actual number of available replicas is below the desired replica count. The Deployment controller works through its ReplicaSet to create a replacement pod, provided the cluster has sufficient resources.
+
+3. How do you manage Kubernetes Deployments and Services?
+Sample interview answer:
+
+"In Kubernetes, I use Deployments to manage application pods and Services to provide stable network connectivity between them.
+
+For Deployments, I manage the number of replicas, container image versions, resource requests and limits, and rolling update strategies.
+
+If a new application version is released, I update the container image in the Deployment. Kubernetes gradually replaces the old pods with new pods.
+
+I use Services to expose applications and enable communication between different components.
+
+Depending on the requirement, I use ClusterIP for internal communication, NodePort for node-level access, and LoadBalancer for external access through a load balancer.
+
+I regularly monitor pod health, deployment status, and service endpoints to ensure application availability."
+
+Important commands:
+
+# List deployments
+kubectl get deployments
+
+# List services
+kubectl get services
+
+# List pods
+kubectl get pods
+
+# Scale deployment
+kubectl scale deployment myapp --replicas=5
+
+# Update image
+kubectl set image deployment/myapp \
+  myapp=myrepo/myapp:v2
+
+# Check rollout
+kubectl rollout status deployment/myapp
+
+# Rollback
+kubectl rollout undo deployment/myapp
+
+# Check service endpoints
+kubectl get endpoints myapp-service
+
+Follow-up: What happens if a Service is not routing traffic to pods?
+
+"I check whether the Service selector matches the pod labels, whether the pods are Ready, whether the target port is correct, and whether endpoints are populated."
+
+kubectl describe service myapp-service
+kubectl get pods --show-labels
+kubectl get endpoints myapp-service
+
+4. How do you provision AWS infrastructure using Terraform?
+Sample interview answer:
+
+"In my project, I use Terraform as an Infrastructure as Code tool to automate AWS infrastructure provisioning.
+
+First, I identify the infrastructure requirements, such as VPC, subnets, route tables, security groups, EC2 instances, IAM roles, and other resources.
+
+I write Terraform configuration files using HCL.
+
+I use variables to make the configuration reusable and outputs to retrieve important resource information.
+
+Then I follow the Terraform workflow:
+
+terraform init – initializes the working directory.
+
+terraform fmt – formats the configuration.
+
+terraform validate – validates the configuration.
+
+terraform plan – previews infrastructure changes.
+
+terraform apply – provisions the infrastructure.
+
+For team environments, I prefer remote state storage, such as an S3 backend, with appropriate access controls and state locking.
+
+I also maintain Terraform code in Git so that infrastructure changes can be reviewed and tracked."
+
+Example Terraform configuration:
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_instance" "web" {
+  ami           = "ami-xxxxxxxx"
+  instance_type = "t3.micro"
+
+  tags = {
+    Name = "WebServer"
+    Environment = "Dev"
+  }
+}
+
+output "instance_public_ip" {
+  value = aws_instance.web.public_ip
+}
+Commands:
+
+terraform init
+terraform fmt
+terraform validate
+terraform plan
+terraform apply
+
+Follow-up: How do you avoid accidental production changes?
+
+"I use separate environment configurations and state files, Git pull requests, code reviews, restricted production permissions, and approval before applying production changes."
+
+5. What is the difference between Terraform and Ansible?
+Sample interview answer:
+
+"Terraform and Ansible are both automation tools, but they serve different purposes.
+
+Terraform is primarily used for infrastructure provisioning. For example, creating AWS EC2 instances, VPCs, subnets, security groups, and load balancers.
+
+Ansible is primarily used for configuration management and application deployment. For example, installing Docker, configuring Nginx, managing Linux packages, and starting services.
+
+Terraform uses HCL, whereas Ansible uses YAML playbooks.
+
+Terraform maintains a state file to track managed infrastructure. Ansible is generally agentless and does not use a Terraform-style infrastructure state file.
+
+In a DevOps environment, both tools can work together.
+
+For example, I can use Terraform to provision EC2 instances and Ansible to install Docker and configure the application environment."
+
+🚀 Ansible vs Terraform: A Deep Dive into Configuration Management ⚙️ and Infrastructure as Code 🏗️ | by Dheeraj Nalla | Feb, 2026 | Medium
+Feature
+
+Terraform
+
+Ansible
+
+Primary purpose
+
+Infrastructure provisioning
+
+Configuration management
+
+Language
+
+HCL
+
+YAML
+
+State management
+
+State file
+
+No Terraform-style state file
+
+Architecture
+
+Provider/API based
+
+Generally agentless
+
+Common use
+
+Create AWS resources
+
+Configure servers
+
+Example
+
+Create EC2 and VPC
+
+Install Docker and Nginx
+
+Follow-up: Can Ansible provision AWS infrastructure?
+
+"Yes. Ansible has AWS modules and collections that can provision AWS resources. However, Terraform is commonly preferred for managing infrastructure lifecycle through declarative configuration and state management."
+
+6. How do you monitor Kubernetes using Prometheus and Grafana?
+⎈ A Hands-On Guide: Setting Up Prometheus and AlertManager in Kubernetes with Custom Alerts 🛠️ | by Anvesh Muppeda | Medium
+Sample interview answer:
+
+"In my Mazda project, I have worked with Prometheus and Grafana for Kubernetes monitoring.
+
+Prometheus is used to collect and store metrics from Kubernetes components and applications.
+
+Grafana is used to visualize those metrics through dashboards.
+
+For example, we can monitor CPU utilization, memory consumption, pod health, node health, application response time, and container restarts.
+
+Prometheus collects metrics from configured targets, such as kube-state-metrics, node exporters, and application metrics endpoints.
+
+Grafana connects to Prometheus as a data source and displays the collected metrics in dashboards.
+
+We can also configure alerting to notify the team when important thresholds are crossed.
+
+This helps us identify performance issues and troubleshoot production problems proactively."
+
+Monitoring architecture:
+
+Kubernetes Cluster
+
+Nodes, Pods, Containers and Applications
+
+Metrics Exporters
+
+Node Exporter, kube-state-metrics, application endpoints
+
+Prometheus
+
+Scrapes and stores time-series metrics
+
+Grafana
+
+Dashboards, visualization and alerting integrations
+
+Important metrics to monitor:
+
+Metric
+
+Why it matters
+
+CPU utilization
+
+Detect high CPU usage
+
+Memory utilization
+
+Identify memory pressure
+
+Pod restarts
+
+Identify application crashes
+
+Node status
+
+Check worker node health
+
+Pod availability
+
+Verify application availability
+
+Request latency
+
+Identify slow application responses
+
+Error rate
+
+Identify application failures
+
+Example PromQL queries:
+
+CPU utilization by node:
+
+100 * (1 - avg by(instance)
+(rate(node_cpu_seconds_total{mode="idle"}[5m])))
+Memory utilization by node:
+
+100 * (1 -
+node_memory_MemAvailable_bytes /
+node_memory_MemTotal_bytes)
+Pod restart count:
+
+increase(
+  kube_pod_container_status_restarts_total[15m]
+)
+Follow-up: What is the difference between Prometheus and Grafana?
+
+Prometheus collects and stores metrics and supports querying and alert rules.
+
+Grafana visualizes metrics through dashboards and can also manage alerting.
+
+7. How do you troubleshoot a failed production deployment?
+Sample interview answer:
+
+"As a DevOps Team Lead, whenever a production deployment fails, my first priority is to minimize business impact and restore application availability.
+
+I follow a structured troubleshooting process.
+
+Step 1: Check the Jenkins pipeline
+
+I check the Jenkins console logs to identify the failed stage, such as build, Docker image creation, image push, or deployment.
+
+Step 2: Verify the Docker image
+
+I check whether the correct image was built and pushed to the container registry. I also verify the image tag and ensure that the Kubernetes deployment is using the intended version.
+
+Step 3: Check Kubernetes resources
+
+I check the deployment, pods, services, and events.
+
+kubectl get deployments
+kubectl get pods
+kubectl get services
+kubectl get events
+
+Step 4: Check pod logs
+
+If pods are failing, I inspect their descriptions and logs.
+
+kubectl describe pod pod-name
+
+kubectl logs pod-name
+
+kubectl logs pod-name --previous
+
+Step 5: Check application connectivity
+
+I verify Service selectors, endpoints, container ports, readiness probes, and load balancer health checks.
+
+Step 6: Rollback if required
+
+If the new release is causing production issues, I roll back to the previous stable version.
+
+kubectl rollout undo deployment/myapp
+
+Step 7: Monitor and perform RCA
+
+After recovery, I monitor Prometheus and Grafana dashboards to confirm application stability.
+
+Finally, I coordinate with the development and infrastructure teams to identify the root cause, document the incident, and implement preventive measures.
+
+This approach helps reduce downtime and maintain production stability."
+
+Follow-up: What if the deployment succeeds but users cannot access the application?
+
+"I would check the complete traffic flow:
+
+Is the pod running and Ready?
+
+Is the Kubernetes Service selecting the correct pods?
+
+Are the Service port and targetPort correct?
+
+Is the Ingress or load balancer configured correctly?
+
+Are DNS records pointing to the correct endpoint?
+
+Are security groups, network policies, and firewall rules allowing traffic?
+
+Are application logs showing errors?"
+
+Quick interview revision
+Question
+
+Keywords to remember
+
+1. Docker image through Jenkins
+
+Git → Maven → Docker build → Registry
+
+2. Deploy containers to Kubernetes
+
+Deployment YAML → Pods → Service
+
+3. Manage deployments and services
+
+Replicas, rolling updates, ClusterIP, LoadBalancer
+
+4. AWS provisioning
+
+Terraform, HCL, init, plan, apply, state
+
+5. Terraform vs Ansible
+
+Provisioning vs configuration management
+
+6. Kubernetes monitoring
+
+Prometheus, Grafana, exporters, metrics, alerts
+
+7. Failed production deployment
+
+Jenkins logs, pod logs, troubleshooting, rollback, RCA
+
+Important questions interviewers may ask next
+How does Jenkins authenticate with AWS ECR to push Docker images?
+
+How does Kubernetes pull a private Docker image from ECR?
+
+What happens if a Kubernetes node goes down?
+
+How do you configure autoscaling in Kubernetes?
+
+How do you connect Terraform with a Jenkins pipeline?
+
+How do you configure Prometheus alerts for high CPU and memory usage?
+
+My recommendation: Practise explaining the complete flow from Git commit to production deployment. This connects almost every technology mentioned in your CV.
+
+One important point: These are model answers describing a typical implementation. Be prepared to distinguish the tools and steps you personally used from additional architecture options, such as ECR, specific Kubernetes configurations, or particular Terraform backends.
+
+This might also interest you.
+
+
+
+How does Jenkins authenticate with AWS ECR to push Docker images?
+How does Kubernetes pull a private Docker image from ECR?
+What happens if a Kubernetes node goes down?
+How do you configure autoscaling in Kubernetes?
+How do you connect Terraform with a Jenkins pipeline?
+How do you configure Prometheus alerts for high CPU and memory usage?
+Advanced DevOps Interview Questions – AWS, Jenkins, Kubernetes and Monitoring
+These six questions connect your complete DevOps workflow, from infrastructure provisioning to application deployment and production monitoring.
+
+I'll give you interview-ready answers, practical commands, and examples you can use to explain the architecture.
+
+1. How does Jenkins authenticate with AWS ECR to push Docker images?
+Sample interview answer:
+
+"Jenkins authenticates with Amazon Elastic Container Registry (ECR) using AWS IAM credentials or an IAM role.
+
+First, I make sure the Jenkins execution environment has permission to access ECR. In a production setup, I prefer attaching an IAM role to the Jenkins EC2 instance rather than storing long-term AWS access keys.
+
+The IAM role needs permissions to authenticate and push Docker images to the required ECR repository.
+
+The pipeline then uses the AWS CLI to retrieve an ECR authentication token through get-login-password.
+
+Jenkins passes this token to Docker login. After successful authentication, Jenkins builds the Docker image, tags it with the ECR repository URL, and pushes it to ECR.
+
+This allows the CI/CD pipeline to securely publish Docker images."
+
+Step-by-step workflow:
+
+Jenkins pipeline
+AWS IAM role / credentials
+AWS CLI – ECR authentication token
+Docker login and image build
+Push image to Amazon ECR
+Step 1: IAM permissions
+
+The Jenkins IAM role needs permissions such as:
+
+ecr:GetAuthorizationToken
+
+ecr:BatchCheckLayerAvailability
+
+ecr:InitiateLayerUpload
+
+ecr:UploadLayerPart
+
+ecr:CompleteLayerUpload
+
+ecr:PutImage
+
+The authorization-token permission generally requires Resource: "*", while repository operations can be restricted to the specific repository ARN.
+
+Step 2: Authenticate with ECR
+
+aws ecr get-login-password \
+  --region ap-south-1 \
+| docker login \
+  --username AWS \
+  --password-stdin \
+  123456789012.dkr.ecr.ap-south-1.amazonaws.com
+
+Step 3: Build and tag the image
+
+docker build -t myapp:v1 .
+
+docker tag myapp:v1 \
+123456789012.dkr.ecr.ap-south-1.amazonaws.com/myapp:v1
+
+Step 4: Push the image
+
+docker push \
+123456789012.dkr.ecr.ap-south-1.amazonaws.com/myapp:v1
+
+Follow-up: Why do we use IAM roles instead of access keys?
+
+IAM roles provide temporary credentials, reducing the risk of exposing long-lived access keys. They also allow permissions to be centrally managed.
+
+2. How does Kubernetes pull a private Docker image from ECR?
+Sample interview answer:
+
+"When Kubernetes needs to deploy an application using a private ECR image, it must authenticate with ECR before pulling the image.
+
+The method depends on the Kubernetes environment.
+
+For example, in Amazon EKS, worker nodes commonly use an IAM node role with the required ECR read permissions. The container runtime obtains temporary credentials and pulls the image.
+
+For a self-managed Kubernetes cluster, we can configure an imagePullSecret containing ECR registry credentials.
+
+The Deployment YAML references the image from ECR, and Kubernetes uses the configured authentication method to pull it.
+
+If authentication fails or the image is unavailable, the pod may enter ImagePullBackOff."
+
+Option 1: EKS with IAM node role
+
+The worker node IAM role generally needs:
+
+ecr:GetAuthorizationToken
+
+ecr:BatchGetImage
+
+ecr:GetDownloadUrlForLayer
+
+ecr:BatchCheckLayerAvailability
+
+The role also needs access to the ECR repository if it is in another AWS account, including an appropriate repository policy.
+
+Option 2: ImagePullSecret
+
+For a self-managed cluster, you can create a Docker registry secret.
+
+aws ecr get-login-password \
+  --region ap-south-1 \
+| kubectl create secret docker-registry ecr-secret \
+  --docker-server=123456789012.dkr.ecr.ap-south-1.amazonaws.com \
+  --docker-username=AWS \
+  --docker-password-stdin
+
+Then reference the secret in the pod specification:
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      imagePullSecrets:
+        - name: ecr-secret
+      containers:
+        - name: myapp
+          image: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/myapp:v1
+          ports:
+            - containerPort: 8080
+
+Important: ECR authorization tokens expire after 12 hours. A manually created imagePullSecret must be refreshed regularly. For EKS, using IAM-based authentication is generally preferable.
+
+Follow-up: What is ImagePullBackOff?
+
+It means Kubernetes failed to pull the container image and is retrying with increasing delays.
+
+Common reasons:
+
+Incorrect image name or tag.
+
+ECR authentication failure.
+
+Missing IAM permissions.
+
+Repository policy restrictions.
+
+Network connectivity or DNS issues.
+
+Troubleshooting:
+
+kubectl describe pod pod-name
+kubectl get events
+
+3. What happens if a Kubernetes node goes down?
+Sample interview answer:
+
+"If a Kubernetes worker node goes down, the Kubernetes control plane detects that the node is unhealthy through node heartbeats.
+
+The node status changes to NotReady if it stops responding.
+
+The Kubernetes control plane marks the node unhealthy and, depending on the failure and configured tolerations, pods may eventually be evicted and recreated on healthy nodes.
+
+If the application Deployment has multiple replicas, Kubernetes attempts to maintain the desired number of replicas on the remaining healthy nodes.
+
+I troubleshoot the node condition, pod status, cluster events, and resource availability.
+
+I also check whether the application has enough replicas and whether persistent storage is available before considering recovery complete."
+
+What happens step by step?
+
+Worker node stops responding
+Control plane detects missed heartbeats
+Node becomes NotReady
+Affected pods may be evicted after toleration periods
+Controllers schedule replacement pods on healthy nodes, if capacity permits
+Important commands:
+
+# Check node status
+kubectl get nodes
+
+# Describe node
+kubectl describe node node-name
+
+# Check pod placement
+kubectl get pods -o wide
+
+# Check cluster events
+kubectl get events --sort-by=.metadata.creationTimestamp
+
+# Check deployments
+kubectl get deployments
+
+Follow-up: Will Kubernetes automatically restart pods on another node?
+
+"Pods managed by controllers such as Deployments can be recreated on healthy nodes after the failed node is considered unavailable and the old pods are evicted. Standalone pods are not automatically recreated by a Deployment controller because they have no such controller managing them."
+
+Important interview point: Stateful applications need additional care because persistent volumes, storage attachment rules, and data consistency can affect rescheduling.
+
+4. How do you configure autoscaling in Kubernetes?
+Sample interview answer:
+
+"In Kubernetes, autoscaling helps applications handle changing workloads by automatically adjusting resources.
+
+There are three important autoscaling mechanisms:
+
+Horizontal Pod Autoscaler (HPA) – increases or decreases the number of application pod replicas based on metrics such as CPU and memory utilization.
+
+Vertical Pod Autoscaler (VPA) – recommends or adjusts CPU and memory requests for containers.
+
+Cluster Autoscaler – increases or decreases the number of worker nodes based on scheduling requirements.
+
+For example, if application CPU utilization increases, HPA can automatically increase the number of pod replicas.
+
+If the existing nodes do not have sufficient resources to schedule the additional pods, Cluster Autoscaler can add more worker nodes, provided the infrastructure supports it.
+
+This helps maintain application availability and handle traffic fluctuations."
+
+Autoscaling architecture
+Kubernetes Architecture - by Neo Kim and Ayaan
+Step 1: Configure resource requests
+HPA needs resource requests to calculate CPU utilization as a percentage.
+
+Example Deployment:
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      containers:
+        - name: myapp
+          image: myapp:v1
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+Step 2: Configure HPA
+kubectl autoscale deployment myapp \
+  --cpu-percent=70 \
+  --min=2 \
+  --max=10
+
+This means:
+
+Minimum replicas: 2
+
+Maximum replicas: 10
+
+Target average CPU utilization: 70% of requested CPU
+
+Step 3: Verify autoscaling
+kubectl get hpa
+
+kubectl describe hpa myapp
+
+kubectl top pods
+
+Step 4: Configure node autoscaling
+If pods cannot be scheduled because there is insufficient node capacity, Cluster Autoscaler can add nodes to the cluster when configured with a supported node group or autoscaling infrastructure.
+
+Follow-up: What is the difference between HPA and Cluster Autoscaler?
+
+HPA
+
+Cluster Autoscaler
+
+Scales pods
+
+Scales worker nodes
+
+Works at application level
+
+Works at infrastructure level
+
+Uses CPU, memory or custom metrics
+
+Responds to unschedulable pods and underutilized nodes
+
+Changes replica count
+
+Changes cluster capacity
+
+Remember: Metrics Server is commonly used for basic CPU and memory metrics in HPA. Prometheus Adapter or another metrics integration can provide custom or external metrics.
+
+5. How do you connect Terraform with a Jenkins pipeline?
+Sample interview answer:
+
+"I integrate Terraform with Jenkins to automate AWS infrastructure provisioning through a CI/CD pipeline.
+
+First, I maintain Terraform configuration files in a Git repository.
+
+When a developer or infrastructure engineer pushes changes, Jenkins triggers the pipeline.
+
+Jenkins checks out the Terraform code and executes the Terraform workflow.
+
+The pipeline initializes Terraform, validates the configuration, and generates an execution plan.
+
+The plan is reviewed, and for production environments, I include a manual approval stage before applying the changes.
+
+After approval, Jenkins executes Terraform apply to provision or update the AWS infrastructure.
+
+I also configure remote state storage and state locking so multiple pipeline executions do not modify the same state simultaneously."
+
+End-to-end workflow
+1. Git repository – Terraform code
+
+2. Jenkins pipeline triggered
+
+3. Terraform init
+
+4. Terraform fmt and validate
+
+5. Terraform plan
+
+6. Manual approval for production
+
+7. Terraform apply
+
+8. Verify AWS resources
+
+Example Jenkinsfile:
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/company/terraform.git'
+            }
+        }
+
+        stage('Terraform Init') {
+            steps {
+                sh 'terraform init'
+            }
+        }
+
+        stage('Validate') {
+            steps {
+                sh 'terraform fmt -check'
+                sh 'terraform validate'
+            }
+        }
+
+        stage('Terraform Plan') {
+            steps {
+                sh 'terraform plan -out=tfplan'
+            }
+        }
+
+        stage('Approval') {
+            steps {
+                input message: 'Approve infrastructure changes?'
+            }
+        }
+
+        stage('Terraform Apply') {
+            steps {
+                sh 'terraform apply -auto-approve tfplan'
+            }
+        }
+    }
+}
+Important security and production practices:
+
+Use IAM roles or securely managed temporary credentials.
+
+Never hardcode AWS access keys in Jenkinsfiles.
+
+Store Terraform state remotely with access restrictions and locking.
+
+Protect production apply stages with approvals.
+
+Review the plan before applying.
+
+Securely manage the saved plan file because it can contain sensitive information.
+
+Avoid running multiple applies against the same state concurrently.
+
+Follow-up: What happens if Terraform apply fails in Jenkins?
+
+"I check the Jenkins console output and Terraform error messages, identify the failed resource, and investigate the underlying issue such as permissions, quotas, invalid configuration, or dependency failures. I then correct the issue and generate a fresh plan before applying again."
+
+6. How do you configure Prometheus alerts for high CPU and memory usage?
+Sample interview answer:
+
+"In my monitoring setup, I use Prometheus to collect infrastructure and Kubernetes metrics and Grafana to visualize them.
+
+To configure alerts, I first make sure Prometheus is collecting CPU and memory metrics from Kubernetes nodes and containers.
+
+Then I create alerting rules using PromQL expressions.
+
+For example, if CPU utilization exceeds 80% for a sustained period, Prometheus triggers an alert.
+
+Similarly, if memory utilization exceeds 85%, an alert can be generated.
+
+I configure Alertmanager to manage these alerts and send notifications through supported channels such as email, Slack, or PagerDuty.
+
+Grafana dashboards help the team visualize resource utilization and investigate performance issues."
+
+Step 1: CPU alert rule
+Example Prometheus alerting rule:
+
+groups:
+  - name: kubernetes-alerts
+    rules:
+      - alert: HighNodeCPUUsage
+        expr: |
+          100 * (1 - avg by(instance)
+          (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on node"
+          description: "Node CPU usage is above 80% for 5 minutes."
+
+This alert triggers when average node CPU utilization remains above 80% for five minutes.
+
+Step 2: Memory alert rule
+groups:
+  - name: kubernetes-alerts
+    rules:
+      - alert: HighNodeMemoryUsage
+        expr: |
+          100 * (1 -
+          node_memory_MemAvailable_bytes /
+          node_memory_MemTotal_bytes) > 85
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High memory usage on node"
+          description: "Node memory usage is above 85% for 5 minutes."
+
+Step 3: Configure Alertmanager
+Alertmanager receives alerts from Prometheus and routes them to notification channels.
+
+Example configuration:
+
+route:
+  receiver: email-alerts
+
+receivers:
+  - name: email-alerts
+    email_configs:
+      - to: devops-team@example.com
+        from: prometheus@example.com
+        smarthost: smtp.example.com:587
+
+This is a simplified example; SMTP authentication and the required email settings must also be configured.
+
+Step 4: Verify alerts
+# Check Prometheus targets
+# Open Prometheus UI:
+http://prometheus-server:9090/targets
+
+# Check active alerts
+http://prometheus-server:9090/alerts
+
+# Check Alertmanager
+http://alertmanager-server:9093
+
+Follow-up: What happens when CPU usage reaches 90%?
+
+"Prometheus evaluates the alert expression. If the condition remains true for the configured duration, it fires an alert. Alertmanager routes the notification to the configured team. We then investigate using Grafana dashboards, pod metrics, node metrics, and application logs."
+
+Useful troubleshooting commands:
+
+kubectl top nodes
+
+kubectl top pods --all-namespaces
+
+kubectl describe node node-name
+
+kubectl get pods -A
+
+Important distinction: Prometheus collects and evaluates metrics, Alertmanager routes notifications, and Grafana provides visualization and can also manage its own alerting.
+
+Final revision: Six questions at a glance
+Question
+
+Most important concept
+
+Jenkins to ECR
+
+IAM role + ECR authentication token
+
+Kubernetes pulls ECR image
+
+Node IAM role or imagePullSecret
+
+Kubernetes node failure
+
+Node NotReady + pod rescheduling
+
+Kubernetes autoscaling
+
+HPA + VPA + Cluster Autoscaler
+
+Terraform with Jenkins
+
+Init → Validate → Plan → Approval → Apply
+
+Prometheus alerts
+
+PromQL + Alertmanager + Grafana
+
+More scenario-based questions for your next interview round
+These are slightly more challenging and combine multiple technologies from your CV.
+
+Jenkins successfully pushes an image to ECR, but Kubernetes shows ImagePullBackOff. How would you troubleshoot?
+
+Your Kubernetes application is running, but users are getting 503 errors. What would you check?
+
+Terraform pipeline fails because the state file is locked. How would you resolve it?
+
+Kubernetes pods are continuously restarting because of high memory consumption. How would you investigate?
+
+Prometheus shows high CPU utilization, but the application is responding normally. How would you investigate?
+
+Your Jenkins pipeline successfully deploys the application, but the new version is not visible to users. How would you troubleshoot?
+
+My recommendation: Prepare these six scenarios next. They test whether you can connect AWS, Jenkins, Docker, Kubernetes, Terraform, and monitoring into one end-to-end DevOps troubleshooting process.
+
+
+
+
+
