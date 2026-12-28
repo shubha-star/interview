@@ -1,0 +1,145 @@
+: What is AWS Lambda? How does it work, and what are its key benefits?
+Sample interview-ready answer
+AWS Lambda is a serverless computing service provided by AWS that allows us to run code without managing or provisioning servers.
+We simply upload our code as a Lambda function, configure the required runtime and permissions, and Lambda automatically executes the code whenever an event triggers it.
+ambda follows an event-driven architecture. It can be triggered by services such as:
+•	Amazon S3
+•	Amazon API Gateway
+•	Amazon CloudWatch Events / EventBridge
+•	Amazon SQS
+•	Amazon SNS
+•	DynamoDB Streams
+Some key benefits of AWS Lambda are:
+1.	No server management: AWS manages the underlying infrastructure.
+2.	Automatic scaling: Lambda scales automatically based on incoming requests.
+3.	Pay-per-use: We pay based on requests and execution duration, subject to the applicable pricing model.
+4.	High availability: AWS manages the infrastructure across multiple Availability Zones.
+5.	Easy integration: It integrates with many AWS services
+6.	Important interview points
+Feature	Explanation
+Execution timeout	Maximum 15 minutes
+Memory	128 MB to 10,240 MB
+Scaling	Automatically scales with demand
+Pricing	Requests and execution duration
+Execution model	Event-driven
+Server management	Managed by AWS
+WS service	Trigger example
+S3	File upload
+API Gateway	HTTP request
+EventBridge	Scheduled event
+SQS	New queue messages
+SNS	Published notification
+DynamoDB Streams	Table data changes
+Question 3: What is the difference between synchronous and asynchronous invocation in AWS Lambda?
+
+fference between synchronous and asynchronous invocation
+Feature	Synchronous	Asynchronous
+Response	Caller waits for response	Caller doesn't wait for result
+Execution	Direct invocation	Event queued for processing
+Common example	API Gateway	S3, SNS, EventBridge
+Error handling	Caller handles errors/retries	Lambda has asynchronous retry handling
+Use case	Real-time request processing	Background processing
+What happens if an AWS Lambda function fails during asynchronous execution?
+Answer:
+"When an asynchronously invoked Lambda function fails, Lambda retries the execution by default. For function errors, it makes two additional attempts after the initial invocation. If the event still fails, it can be sent to a configured Dead-Letter Queue (DLQ) or an on-failure destination, depending on the configuration.
+I would configure monitoring and alerts using CloudWatch to identify failures and investigate them."
+
+Question 4: Your AWS Lambda function is failing with a timeout error. How would you troubleshoot and resolve the issue?
+First, I would check the Lambda function's CloudWatch logs to identify where the execution is getting stuck.
+A timeout does not always mean the Lambda timeout setting is too low.
+The actual root cause could be:
+•	Slow database queries.
+•	Network connectivity problems.
+•	External API delays.
+•	Insufficient memory and CPU.
+•	Inefficient application code.
+Always identify the root cause before simply increasing the timeout.
+: Your Lambda function suddenly receives thousands of requests, and users start getting throttling errors. How would you troubleshoot and resolve this issue?
+1.	Check CloudWatch metrics
+2.	2. Check concurrency limits
+3.	3. Increase concurrency limits
+4.	Optimize Lambda execution time
+5.	Use SQS for traffic buffering
+6.	Implement retry and failure handling
+7.	application receives thousands of requests.
+8.	Requests are placed into an SQS queue.
+9.	Lambda polls messages from SQS.
+10.	Lambda processes messages in batches.
+11.	Successfully processed messages are deleted from SQS.
+12.	Failed messages can eventually move to a configured dead-letter queue through the SQS redrive policy.
+Explain how you manage infrastructure provisioning using Terraform in your current project.
+Sample interview answer:
+"In my current Mazda project, I use Terraform as an Infrastructure as Code tool to provision and manage AWS infrastructure.
+First, I identify the infrastructure requirements, such as EC2 instances, VPCs, subnets, security groups, IAM roles, and other required AWS resources.
+I write Terraform configuration files using HCL. I use variables to make the configurations reusable and maintainable.
+The typical workflow I follow is:
+1.	Write Terraform configuration files.
+2.	Initialize the working directory using terraform init.
+3.	Validate the configuration using terraform validate.
+4.	Format the code using terraform fmt.
+5.	Review the infrastructure changes using terraform plan.
+6.	Apply the changes using terraform apply.
+7.	Verify that the resources have been created successfully in AWS.
+We also maintain Terraform code in Git so that changes can be tracked and reviewed
+1.	How do you configure Jenkins to connect with a Git repository and automatically trigger a build whenever developers push code?
+Steps:
+1.	Create a Jenkins job.
+2.	Configure the Git repository URL.
+3.	Add Git credentials in Jenkins Credentials.
+4.	Select the required branch.
+5.	Configure the webhook.
+6.	Execute the pipeline.
+7.	7. What are Jenkins agents and controllers?
+8.	"The Jenkins controller is the central component responsible for managing jobs, scheduling builds, and maintaining configurations.
+9.	Jenkins agents are machines that execute build and deployment tasks assigned by the controller.
+
+
+How do you troubleshoot a failed production deployment?
+Sample interview answer:
+"As a DevOps Team Lead, whenever a production deployment fails, my first priority is to minimize business impact and restore application availability.
+I follow a structured troubleshooting process.
+Step 1: Check the Jenkins pipeline
+I check the Jenkins console logs to identify the failed stage, such as build, Docker image creation, image push, or deployment.
+Step 2: Verify the Docker image
+I check whether the correct image was built and pushed to the container registry. I also verify the image tag and ensure that the Kubernetes deployment is using the intended version.
+Step 3: Check Kubernetes resources
+I check the deployment, pods, services, and events.
+kubectl get deployments
+kubectl get pods
+kubectl get services
+kubectl get events
+Step 4: Check pod logs
+If pods are failing, I inspect their descriptions and logs.
+kubectl describe pod pod-name
+
+kubectl logs pod-name
+
+kubectl logs pod-name --previous
+Step 5: Check application connectivity
+I verify Service selectors, endpoints, container ports, readiness probes, and load balancer health checks.
+Step 6: Rollback if required
+If the new release is causing production issues, I roll back to the previous stable version.
+kubectl rollout undo deployment/myapp
+Step 7: Monitor and perform RCA
+After recovery, I monitor Prometheus and Grafana dashboards to confirm application stability.
+Finally, I coordinate with the development and infrastructure teams to identify the root cause, document the incident, and implement preventive measures.
+This approach helps reduce downtime and maintain production stability."
+Follow-up: What if the deployment succeeds but users cannot access the application?
+"I would check the complete traffic flow:
+1.	Is the pod running and Ready?
+2.	Is the Kubernetes Service selecting the correct pods?
+3.	Are the Service port and targetPort correct?
+4.	Is the Ingress or load balancer configured correctly?
+5.	Are DNS records pointing to the correct endpoint?
+6.	Are security groups, network policies, and firewall rules allowing traffic?
+7.	Are application logs showing errors?"
+Quick interview revision
+Question	Keywords to remember
+1. Docker image through Jenkins	Git → Maven → Docker build → Registry
+2. Deploy containers to Kubernetes	Deployment YAML → Pods → Service
+3. Manage deployments and services	Replicas, rolling updates, ClusterIP, LoadBalancer
+4. AWS provisioning	Terraform, HCL, init, plan, apply, state
+5. Terraform vs Ansible	Provisioning vs configuration management
+6. Kubernetes monitoring	Prometheus, Grafana, exporters, metrics, alerts
+7. Failed production deployment	Jenkins logs, pod logs, troubleshooting, rollback, RCA
+
